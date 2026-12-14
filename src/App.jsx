@@ -19,7 +19,7 @@ import { trocarCodigoPorToken, spotifyConectado } from './utils/spotify'
 import { toMinutes, fromMinutes } from './utils/time'
 import { getAlertas } from './utils/alertas'
 
-const PREFS_DEFAULT = { salvarDados: true, jornadaPadrao: '08:48', tolerancia: 10, notificarFim: false, tema: 'escuro', cor: 'roxo', polaroids: 0 }
+const PREFS_DEFAULT = { salvarDados: true, jornadaPadrao: '08:48', tolerancia: 10, notificarFim: false, tema: 'escuro', cor: 'roxo', polaroids: 0, wallpaper: null }
 
 function migrarPolaroids() {
 	if (localStorage.getItem('polaroids-migradas')) return []
@@ -253,8 +253,11 @@ export default function App() {
 	}, [faltam, prefs.notificarFim, entrada])
 
 	return (
-		<div data-cor={prefs.cor} style={{ backgroundColor: prefs.tema === 'claro' ? 'var(--c-bg-light, #f0f0f5)' : 'var(--c-bg, #0d0f1a)' }} className={`min-h-screen text-white flex flex-col${prefs.tema === 'claro' ? ' light' : ''}`}>
-			<Header onAbrirPrefs={() => setModalAberta(true)} tab={tab} onTab={setTab} onNovaNote={novaNote} />
+		<div data-cor={prefs.cor} style={{
+				backgroundColor: prefs.tema === 'claro' ? 'var(--c-bg-light, #f0f0f5)' : 'var(--c-bg, #0d0f1a)',
+				...(prefs.wallpaper && { backgroundImage: `url(${prefs.wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed', backgroundColor: 'transparent' })
+			}} className={`min-h-screen text-white flex flex-col${prefs.tema === 'claro' ? ' light' : ''}${prefs.wallpaper ? ' wallpaper-active' : ''}`}>
+			<Header onAbrirPrefs={() => setModalAberta(true)} tab={tab} onTab={setTab} onNovaNote={novaNote} wallpaper={prefs.wallpaper} />
 			<main className={`flex-1 flex justify-center p-6 ${tab === 'banco' ? 'items-start' : 'items-center'}`}>
 				{tab === 'calculadora' ? (
 					<div className="w-full max-w-5xl flex items-center justify-center gap-6">
@@ -330,8 +333,9 @@ export default function App() {
 						}}
 						onImportarRegistros={(novos) => {
 							setHistorico(prev => {
-								const datasExistentes = new Set(prev.map(r => r.data))
-								const atualizado = [...prev, ...novos.filter(r => !datasExistentes.has(r.data))]
+								const datasNovas = new Set(novos.map(r => r.data))
+								const atualizado = [...prev.filter(r => !datasNovas.has(r.data)), ...novos]
+								atualizado.sort((a, b) => a.data.split('/').reverse().join('') > b.data.split('/').reverse().join('') ? 1 : -1)
 								localStorage.setItem('historico', JSON.stringify(atualizado))
 								return atualizado
 							})

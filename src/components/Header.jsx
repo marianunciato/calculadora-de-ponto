@@ -6,7 +6,7 @@ import ChecklistIcon from '@mui/icons-material/Checklist'
 import NotesIcon from '@mui/icons-material/Notes'
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined'
 
-export default function Header({ onAbrirPrefs, tab, onTab, onNovaNote }) {
+export default function Header({ onAbrirPrefs, tab, onTab, onNovaNote, wallpaper }) {
 	const [menuAberto, setMenuAberto] = useState(false)
 	const menuRef = useRef()
 
@@ -18,7 +18,10 @@ export default function Header({ onAbrirPrefs, tab, onTab, onNovaNote }) {
 	}, [menuAberto])
 
 	return (
-		<header className="flex items-center justify-between px-4 sm:px-8 py-4 border-b border-white/10">
+		<header
+			className="flex items-center justify-between px-4 sm:px-8 py-4 border-b border-white/10"
+			style={wallpaper ? { backgroundColor: 'color-mix(in srgb, var(--c-card, #161827) 40%, transparent)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)' } : undefined}
+		>
 			<div className="flex items-center gap-2 accent-text font-bold text-lg w-18">
 				<HistoryToggleOffIcon fontSize="small" />
 				<span className="accent-text">Dora</span>

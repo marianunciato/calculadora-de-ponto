@@ -1,7 +1,37 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import SettingsIcon from '@mui/icons-material/Settings'
 import CloseIcon from '@mui/icons-material/Close'
+import WallpaperIcon from '@mui/icons-material/Wallpaper'
 import { iniciarLoginSpotify, desconectarSpotify, spotifyConectado } from '../utils/spotify'
+
+function WallpaperRow({ wallpaper, onChange }) {
+	const inputRef = useRef()
+	function handleFile(e) {
+		const file = e.target.files[0]
+		if (!file) return
+		const reader = new FileReader()
+		reader.onload = ev => onChange(ev.target.result)
+		reader.readAsDataURL(file)
+	}
+	return (
+		<div className="bg-[#1e2030] rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+			<div>
+				<p className="text-sm font-medium">Papel de parede</p>
+				<p className="text-xs text-white/40">Imagem de fundo personalizada</p>
+			</div>
+			<div className="flex items-center gap-2">
+				{wallpaper && (
+					<button onClick={() => onChange(null)} className="text-xs text-white/40 hover:text-red-400 transition-colors">Remover</button>
+				)}
+				<button onClick={() => inputRef.current.click()} className="flex items-center gap-1 px-3 py-1 rounded-lg text-xs font-bold accent-bg accent-bg-hover text-white transition-colors cursor-pointer">
+					<WallpaperIcon fontSize="inherit" />
+					{wallpaper ? 'Trocar' : 'Escolher'}
+				</button>
+				<input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+			</div>
+		</div>
+	)
+}
 
 const JORNADAS = ['04:00', '06:00', '08:00', '08:48', '12:00']
 
@@ -72,6 +102,7 @@ export default function PreferenciasModal({ prefs, onSalvar, onFechar }) {
 					<Row label="Tema claro" desc="Alterna entre fundo escuro e claro">
 						<Toggle checked={local.tema === 'claro'} onChange={v => set('tema', v ? 'claro' : 'escuro')} />
 					</Row>
+					<WallpaperRow wallpaper={local.wallpaper} onChange={v => set('wallpaper', v)} />
 					<div className="flex gap-4 flex-wrap justify-center">
 						{CORES.map(({ id, bg }) => (
 							<button

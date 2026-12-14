@@ -101,3 +101,8 @@
 .accent-text-light  { color: var(--accent-light) !important; }
 .accent-border      { border-color: var(--accent) !important; }
 .accent-ring:focus  { outline-color: var(--accent) !important; }
+
+/* Wallpaper: transparência nos cards usando as variáveis de cor do tema */
+.wallpaper-active .bg-\[\#161827\] { background-color: color-mix(in srgb, var(--c-card, #161827) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wallpaper-active .bg-\[\#1e2030\] { background-color: color-mix(in srgb, var(--c-card2, #1e2030) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.wallpaper-active .bg-\[\#252740\] { background-color: color-mix(in srgb, var(--c-card3, #252740) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }

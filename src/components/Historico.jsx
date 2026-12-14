@@ -61,20 +61,20 @@ function FormRegistro({ registro, jornadaPadrao, onConfirmar, onCancelar }) {
 	const dataISO = form.data ? form.data.split('/').reverse().join('-') : ''
 
 	return (
-		<tr className="bg-[#1e2030] text-center">
-			<td className="px-3 py-2 rounded-l-xl">
+		<tr className="text-center">
+			<td className="px-3 py-2 bg-[#1e2030] rounded-l-xl">
 				<input type="date" value={dataISO} onChange={e => {
 					const [y, m, d] = e.target.value.split('-')
 					setForm(f => ({ ...f, data: `${d}/${m}/${y}` }))
 				}} className={inputCls} />
 			</td>
 			{[['entrada', 'time'], ['almoco', 'time'], ['retorno', 'time'], ['saida', 'time']].map(([key, type]) => (
-				<td key={key} className="px-3 py-2">
+				<td key={key} className="px-3 py-2 bg-[#1e2030]">
 					<input type={type} value={form[key]} onChange={set(key)} className={inputCls} />
 				</td>
 			))}
-			<td className="px-3 py-2" />
-			<td className="px-3 py-2 rounded-r-xl">
+			<td className="px-3 py-2 bg-[#1e2030]" />
+			<td className="px-3 py-2 bg-[#1e2030] rounded-r-xl">
 				<div className="flex gap-2 justify-end">
 					<button onClick={onCancelar} className="text-white/30 hover:text-white transition-colors"><CloseIcon fontSize="small" /></button>
 					<button onClick={confirmar} className="accent-text hover:text-[var(--accent-light)] transition-colors"><CheckIcon fontSize="small" /></button>
@@ -194,6 +194,7 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 						>
 							<MoreHorizIcon fontSize="small" />
 						</button>
+						<input id="csv-import-input" type="file" accept=".csv" className="hidden" onChange={importarCSV} />
 						{menuAberto && (
 							<div className="absolute right-0 top-11 z-10 bg-[#1e2030] border border-white/10 rounded-xl p-2 flex flex-col gap-1 min-w-[10rem] shadow-xl">
 								{registros.length > 0 && (
@@ -206,7 +207,6 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 									<UploadIcon fontSize="small" />
 									Importar CSV
 								</button>
-								<input id="csv-import-input" type="file" accept=".csv" className="hidden" onChange={importarCSV} />
 							</div>
 						)}
 					</div>
@@ -229,7 +229,7 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 			) : registrosFiltrados.length === 0 && !adicionando ? (
 				<p className="text-center text-white/30 text-sm py-8">Nenhum registro em {mesLabel(mes)}.</p>
 			) : (
-				<div className="overflow-x-auto">
+				<div className="overflow-x-auto bg-transparent">
 					<table className="w-full text-xs text-white/70 border-separate border-spacing-y-1">
 						<thead>
 							<tr className="text-white/30 uppercase tracking-widest text-center">
@@ -270,16 +270,16 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 									)
 								}
 								return (
-									<tr key={i} className="bg-[#1e2030] text-center">
-										<td className="px-3 py-3 rounded-l-xl text-white/60">{r.data}</td>
-										<td className="px-3 py-3 text-white">{r.entrada}</td>
-										<td className="px-3 py-3 text-white">{r.almoco || '—'}</td>
-										<td className="px-3 py-3 text-white">{r.retorno || '—'}</td>
-										<td className="px-3 py-3 text-white">{r.saida}</td>
-										<td className={`px-3 py-3 font-bold ${r.extraMins >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+									<tr key={i} className="text-center">
+										<td className="px-3 py-3 bg-[#1e2030] rounded-l-xl text-white/60">{r.data}</td>
+										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.entrada}</td>
+										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.almoco || '—'}</td>
+										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.retorno || '—'}</td>
+										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.saida}</td>
+										<td className={`px-3 py-3 bg-[#1e2030] font-bold ${r.extraMins >= 0 ? 'text-green-400' : 'text-red-400'}`}>
 											{saldoLabel(r.extraMins)}
 										</td>
-										<td className="px-3 py-3 rounded-r-xl">
+										<td className="px-3 py-3 bg-[#1e2030] rounded-r-xl">
 											<div className="flex gap-2 justify-end">
 												<button
 													onClick={() => { setEditando(idxOriginal); setAdicionando(false) }}

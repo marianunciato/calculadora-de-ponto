@@ -45,7 +45,7 @@ export default function Resultado({ saida, faltam, alertas, onLimpar, onRegistra
 				<p className="text-xs font-bold tracking-[0.25em] uppercase text-white/60">Seu horário de saída é</p>
 			</div>
 
-			<div className="bg-[#1e2030] rounded-2xl p-6 flex flex-col items-center gap-2" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 2px 12px rgba(0,0,0,0.15)', background: 'linear-gradient(160deg, var(--c-card2, #1e2030) 0%, var(--c-card, #161827) 100%)' }}>
+			<div className="bg-[#1e2030] rounded-2xl p-6 flex flex-col items-center gap-2 border-2 border-black/10" style={{ boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.03), 0 2px 12px rgba(0,0,0,0.15)', background: 'linear-gradient(160deg, var(--c-card2, #1e2030) 0%, var(--c-card, #161827) 100%)' }}>
 				{todosPreenchidos ? (
 					<>
 						<span className="text-6xl font-thin tracking-widest">{saida}</span>
