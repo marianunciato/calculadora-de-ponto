@@ -107,3 +107,21 @@
 .wallpaper-active .bg-\[\#161827\] { background-color: color-mix(in srgb, var(--c-card, #161827) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .wallpaper-active .bg-\[\#1e2030\] { background-color: color-mix(in srgb, var(--c-card2, #1e2030) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .wallpaper-active .bg-\[\#252740\] { background-color: color-mix(in srgb, var(--c-card3, #252740) 80%, transparent) !important; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.modal-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) transparent;
+}

@@ -84,7 +84,14 @@ function FormRegistro({ registro, jornadaPadrao, onConfirmar, onCancelar }) {
 	)
 }
 
-export default function Historico({ registros, jornadaPadrao, onLimparHistorico, onExcluirRegistro, onEditarRegistro, onAdicionarRegistro, onImportarRegistros }) {
+function estaEmFerias(data, ferias) {
+	if (!ferias?.ativo || !ferias.inicio || !ferias.fim) return false
+	const [d, m, a] = data.split('/').map(Number)
+	const dia = new Date(a, m - 1, d)
+	return dia >= new Date(ferias.inicio) && dia <= new Date(ferias.fim)
+}
+
+export default function Historico({ registros, jornadaPadrao, ferias, onLimparHistorico, onExcluirRegistro, onEditarRegistro, onAdicionarRegistro, onImportarRegistros }) {
 	const [editando, setEditando] = useState(null)
 	const [adicionando, setAdicionando] = useState(false)
 	const [confirmandoLimpar, setConfirmandoLimpar] = useState(false)
@@ -102,7 +109,7 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 		registros.filter(r => r.data.slice(3) === mes)
 	, [registros, mes])
 
-	const saldoMes = registrosFiltrados.reduce((acc, r) => acc + r.extraMins, 0)
+	const saldoMes = registrosFiltrados.filter(r => !estaEmFerias(r.data, ferias)).reduce((acc, r) => acc + r.extraMins, 0)
 
 	function parseLinha(linha) {
 		console.log('linha bruta:', JSON.stringify(linha))
@@ -149,7 +156,7 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 		const cmp = toDate(a.data) > toDate(b.data) ? 1 : -1
 		return ordemDesc ? -cmp : cmp
 	})
-	const bancoTotal = registros.reduce((acc, r) => acc + r.extraMins, 0)
+	const bancoTotal = registros.filter(r => !estaEmFerias(r.data, ferias)).reduce((acc, r) => acc + r.extraMins, 0)
 
 	function exportarCSV() {
 		const linhas = [
@@ -229,7 +236,7 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 			) : registrosFiltrados.length === 0 && !adicionando ? (
 				<p className="text-center text-white/30 text-sm py-8">Nenhum registro em {mesLabel(mes)}.</p>
 			) : (
-				<div className="overflow-x-auto bg-transparent">
+				<div className="overflow-x-auto overflow-y-auto max-h-[500px] bg-transparent">
 					<table className="w-full text-xs text-white/70 border-separate border-spacing-y-1">
 						<thead>
 							<tr className="text-white/30 uppercase tracking-widest text-center">
@@ -271,7 +278,10 @@ export default function Historico({ registros, jornadaPadrao, onLimparHistorico,
 								}
 								return (
 									<tr key={i} className="text-center">
-										<td className="px-3 py-3 bg-[#1e2030] rounded-l-xl text-white/60">{r.data}</td>
+										<td className="px-3 py-3 bg-[#1e2030] rounded-l-xl text-white/60">
+										{r.data}
+										{estaEmFerias(r.data, ferias) && <span className="ml-1.5 text-[0.6rem] font-bold tracking-widest uppercase opacity-50">🏖️ férias</span>}
+									</td>
 										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.entrada}</td>
 										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.almoco || '—'}</td>
 										<td className="px-3 py-3 bg-[#1e2030] text-white">{r.retorno || '—'}</td>

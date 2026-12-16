@@ -15,11 +15,12 @@ import SextouModal from './components/SextouModal'
 import Polaroid from './components/Polaroid'
 import NotaPost from './components/NotaPost'
 import SpotifyWidget from './components/SpotifyWidget'
+import CountdownFerias from './components/CountdownFerias'
 import { trocarCodigoPorToken, spotifyConectado } from './utils/spotify'
 import { toMinutes, fromMinutes } from './utils/time'
 import { getAlertas } from './utils/alertas'
 
-const PREFS_DEFAULT = { salvarDados: true, jornadaPadrao: '08:48', tolerancia: 10, notificarFim: false, tema: 'escuro', cor: 'roxo', polaroids: 0, wallpaper: null }
+const PREFS_DEFAULT = { salvarDados: true, jornadaPadrao: '08:48', tolerancia: 10, notificarFim: false, tema: 'escuro', cor: 'roxo', polaroids: 0, wallpaper: null, ferias: { ativo: false, inicio: '', fim: '' } }
 
 function migrarPolaroids() {
 	if (localStorage.getItem('polaroids-migradas')) return []
@@ -115,6 +116,8 @@ export default function App() {
 		}
 		const extra = tipo === 'polaroid'
 			? { src: null, legenda: '', rotate: [-4, 3, -3, 4][notas.length % 4] }
+			: tipo === 'countdown'
+			? {}
 			: { titulo: '', linhas: [{ id: Date.now(), texto: '', feito: false }], texto: '' }
 		salvarNotas([...notas, { ...base, ...extra }])
 	}
@@ -257,7 +260,10 @@ export default function App() {
 				backgroundColor: prefs.tema === 'claro' ? 'var(--c-bg-light, #f0f0f5)' : 'var(--c-bg, #0d0f1a)',
 				...(prefs.wallpaper && { backgroundImage: `url(${prefs.wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed', backgroundColor: 'transparent' })
 			}} className={`min-h-screen text-white flex flex-col${prefs.tema === 'claro' ? ' light' : ''}${prefs.wallpaper ? ' wallpaper-active' : ''}`}>
-			<Header onAbrirPrefs={() => setModalAberta(true)} tab={tab} onTab={setTab} onNovaNote={novaNote} wallpaper={prefs.wallpaper} />
+		<Header onAbrirPrefs={() => setModalAberta(true)} tab={tab} onTab={setTab} onNovaNote={(tipo) => {
+				if (tipo === 'countdown' && !prefs.ferias?.ativo) { setModalAberta(true); return }
+				novaNote(tipo)
+			}} temCountdown={notas.some(n => n.tipo === 'countdown')} wallpaper={prefs.wallpaper} />
 			<main className={`flex-1 flex justify-center p-6 ${tab === 'banco' ? 'items-start' : 'items-center'}`}>
 				{tab === 'calculadora' ? (
 					<div className="w-full max-w-5xl flex items-center justify-center gap-6">
@@ -269,7 +275,18 @@ export default function App() {
 							<span className="text-white/20">·</span>
 							<Relogio />
 						</div>
-						<div className="animate-card" style={{ animationDelay: '0ms' }}><MensagemDiaria /></div>
+						{prefs.ferias?.ativo && prefs.ferias.inicio && prefs.ferias.fim && (() => {
+						const hoje = new Date(); hoje.setHours(0,0,0,0)
+						const inicio = new Date(prefs.ferias.inicio)
+						const fim = new Date(prefs.ferias.fim)
+						if (hoje < inicio || hoje > fim) return null
+						return (
+							<div className="animate-card flex items-center justify-center gap-2 px-4 py-2 rounded-2xl text-sm font-medium" style={{ background: 'color-mix(in srgb, var(--accent) 15%, transparent)', border: '1px solid var(--accent)', color: 'var(--accent-light, #c084fc)', animationDelay: '0ms' }}>
+								🏖️ Você está de férias até {prefs.ferias.fim.split('-').reverse().join('/')}
+							</div>
+						)
+					})()}
+					<div className="animate-card" style={{ animationDelay: '0ms' }}><MensagemDiaria /></div>
 						<div className="animate-card bg-[#161827] rounded-3xl p-6 flex flex-col gap-4 drop-shadow-2xl" style={{ animationDelay: '80ms', boxShadow: '0 4px 20px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.02)' }}>
 							<JornadaInput value={jornada} onAbrirPrefs={() => setModalAberta(true)} />
 							<div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -308,6 +325,7 @@ export default function App() {
 					<Historico
 						registros={historico}
 						jornadaPadrao={prefs.jornadaPadrao}
+						ferias={prefs.ferias}
 						onAdicionarRegistro={(novo) => {
 							setHistorico(prev => {
 								const atualizado = [...prev, novo]
@@ -348,6 +366,15 @@ export default function App() {
 				<Polaroid
 					key={nota.id}
 					nota={nota}
+					bloqueado={modalAberta}
+					onChange={atualizada => salvarNotas(notas.map(n => n.id === atualizada.id ? atualizada : n))}
+					onRemover={() => salvarNotas(notas.filter(n => n.id !== nota.id))}
+				/>
+			) : nota.tipo === 'countdown' ? (
+				<CountdownFerias
+					key={nota.id}
+					nota={nota}
+					ferias={prefs.ferias}
 					bloqueado={modalAberta}
 					onChange={atualizada => salvarNotas(notas.map(n => n.id === atualizada.id ? atualizada : n))}
 					onRemover={() => salvarNotas(notas.filter(n => n.id !== nota.id))}
