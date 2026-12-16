@@ -5,10 +5,9 @@ import BeachAccessIcon from '@mui/icons-material/BeachAccess'
 
 const HEADER_HEIGHT = 65
 
-function calcularCountdown(fimISO) {
+function calcularCountdown(inicioISO) {
 	const agora = new Date()
-	const fim = new Date(fimISO)
-	fim.setHours(23, 59, 59, 999)
+	const fim = new Date(inicioISO + 'T00:00:00')
 	const diff = fim - agora
 	if (diff <= 0) return null
 	const dias = Math.floor(diff / (1000 * 60 * 60 * 24))
@@ -70,9 +69,8 @@ export default function CountdownFerias({ nota, ferias, onChange, onRemover, blo
 	}, [arrastando])
 
 	const hoje = new Date(); hoje.setHours(0, 0, 0, 0)
-	const inicio = ferias?.inicio ? new Date(ferias.inicio) : null
-	const fim = ferias?.fim ? new Date(ferias.fim) : null
-	fim?.setHours(23, 59, 59, 999)
+	const inicio = ferias?.inicio ? new Date(ferias.inicio + 'T00:00:00') : null
+	const fim = ferias?.fim ? new Date(ferias.fim + 'T23:59:59') : null
 
 	const emFerias = inicio && fim && hoje >= inicio && new Date() <= fim
 	const aposFerias = fim && new Date() > fim
