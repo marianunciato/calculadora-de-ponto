@@ -55,6 +55,7 @@
 .light .bg-\[\#1e2030\]  { background-color: var(--c-card2-light, var(--c-card2)) !important; }
 .light .bg-\[\#252740\]  { background-color: var(--c-card3-light, var(--c-card3)) !important; }
 .light .bg-white\/10     { background-color: rgba(0,0,0,0.08) !important; }
+.light .bg-white\/7      { background-color: rgba(0,0,0,0.06) !important; }
 
 /* fundo escuro tintado por cor */
 .bg-\[\#0d0f1a\] { background-color: var(--c-bg, #0d0f1a) !important; }

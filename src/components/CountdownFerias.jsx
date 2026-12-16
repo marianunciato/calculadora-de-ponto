@@ -138,7 +138,7 @@ export default function CountdownFerias({ nota, ferias, onChange, onRemover, blo
 					<div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
 						{[['dias', countdown.dias], ['h', countdown.horas], ['min', countdown.minutos], ['s', countdown.segundos]].map(([label, val]) => (
 							<div key={label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 36 }}>
-								<span className="bg-white/7 p-3 rounded-2xl" style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '5px', letterSpacing: '0.05em', color: '#fff', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
+								<span className="bg-white/7 p-3 rounded-2xl" style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '5px', letterSpacing: '0.05em', color: 'var(--c-text, #fff)', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>
 									{String(val).padStart(2, '0')}
 								</span>
 								<span className="text-white/80" style={{ fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.15em' }}>{label}</span>
