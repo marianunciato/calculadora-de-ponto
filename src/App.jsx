@@ -43,12 +43,15 @@ function loadNotas() {
 	try {
 		const salvas = JSON.parse(localStorage.getItem('notas-post')) ?? []
 		const migradas = migrarPolaroids()
-		if (migradas.length) {
-			const todas = [...salvas, ...migradas]
+		const prefs = loadPrefs()
+		const fimFerias = prefs.ferias?.fim ? new Date(prefs.ferias.fim + 'T23:59:59') : null
+		const todas = [...salvas, ...migradas].filter(n =>
+			n.tipo !== 'countdown' || !fimFerias || new Date() <= fimFerias
+		)
+		if (migradas.length || todas.length !== salvas.length) {
 			localStorage.setItem('notas-post', JSON.stringify(todas))
-			return todas
 		}
-		return salvas
+		return todas
 	} catch { return [] }
 }
 function loadPrefs() {

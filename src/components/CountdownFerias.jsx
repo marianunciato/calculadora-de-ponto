@@ -73,13 +73,6 @@ export default function CountdownFerias({ nota, ferias, onChange, onRemover, blo
 	const fim = ferias?.fim ? new Date(ferias.fim + 'T23:59:59') : null
 
 	const emFerias = inicio && fim && hoje >= inicio && new Date() <= fim
-	const aposFerias = fim && new Date() > fim
-
-	// some automaticamente após o fim das férias
-	useEffect(() => {
-		if (aposFerias) onRemover()
-	}, [aposFerias])
-
 	const countdown = !emFerias && inicio ? calcularCountdown(ferias.inicio) : null
 
 	return (
