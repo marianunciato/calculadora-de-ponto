@@ -85,6 +85,7 @@ export default function App() {
 	const [larguraTela, setLarguraTela] = useState(window.innerWidth)
 	const [saidaReal, setSaidaReal] = useState('')
 	const [tick, setTick] = useState(0)
+	const [pendingCountdown, setPendingCountdown] = useState(false)
 
 	const notificadoRef = useRef(true)
 	const autoRegistradoRef = useRef(false)
@@ -145,6 +146,10 @@ export default function App() {
 		setJornada(novasPrefs.jornadaPadrao)
 		if (novasPrefs.notificarFim && Notification.permission === 'default') Notification.requestPermission()
 		setModalAberta(false)
+		if (pendingCountdown && novasPrefs.ferias?.ativo && !notas.some(n => n.tipo === 'countdown')) {
+			novaNote('countdown')
+		}
+		setPendingCountdown(false)
 	}
 
 	function registrarPonto() {
@@ -261,7 +266,7 @@ export default function App() {
 				...(prefs.wallpaper && { backgroundImage: `url(${prefs.wallpaper})`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundAttachment: 'fixed', backgroundColor: 'transparent' })
 			}} className={`min-h-screen text-white flex flex-col${prefs.tema === 'claro' ? ' light' : ''}${prefs.wallpaper ? ' wallpaper-active' : ''}`}>
 		<Header onAbrirPrefs={() => setModalAberta(true)} tab={tab} onTab={setTab} onNovaNote={(tipo) => {
-				if (tipo === 'countdown' && !prefs.ferias?.ativo) { setModalAberta(true); return }
+				if (tipo === 'countdown' && !prefs.ferias?.ativo) { setPendingCountdown(true); setModalAberta(true); return }
 				novaNote(tipo)
 			}} temCountdown={notas.some(n => n.tipo === 'countdown')} wallpaper={prefs.wallpaper} />
 			<main className={`flex-1 flex justify-center p-6 ${tab === 'banco' ? 'items-start' : 'items-center'}`}>
